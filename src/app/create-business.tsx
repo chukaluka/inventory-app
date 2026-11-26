@@ -22,7 +22,6 @@ import {
   FileText,
 } from "lucide-react-native";
 import { supabase } from "@/lib/supabase";
-import { useAuth } from "@/lib/auth-context";
 import { useBusiness } from "@/lib/business-context";
 import Screen from "@/components/screen";
 
@@ -38,7 +37,6 @@ const CURRENCIES = [
 ];
 
 export default function CreateBusiness() {
-  const { user } = useAuth();
   const { refreshBusinesses } = useBusiness();
 
   const [name, setName] = useState("");
@@ -75,14 +73,6 @@ export default function CreateBusiness() {
         );
       }
 
-      console.log("Session user ID:", authUser.id);
-      console.log("Context user ID:", user?.id);
-
-      const { data: sessionData } = await supabase.auth.getSession();
-
-      console.log("JWT role:", sessionData.session?.user?.role);
-      console.log("Access token exists:", !!sessionData.session?.access_token);
-
       const { error } = await supabase.from("businesses").insert({
         name: businessName,
         description: description.trim() || null,
@@ -95,7 +85,7 @@ export default function CreateBusiness() {
       await refreshBusinesses();
       router.replace("/");
     } catch (error: any) {
-      console.error("CREATE BUSINESS ERROR:", error);
+      console.error("Unable to create business:", error);
 
       Alert.alert(
         "Unable to create business",

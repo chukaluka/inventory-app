@@ -16,6 +16,17 @@ export default function RootLayout() {
             <Stack.Screen name="create-business" />
             <Stack.Screen name="(tabs)" />
             <Stack.Screen name="accept-invitation" />
+            <Stack.Screen name="business-settings" />
+            <Stack.Screen name="account" />
+            <Stack.Screen name="categories" />
+            <Stack.Screen name="reports" />
+            <Stack.Screen name="suppliers" />
+            <Stack.Screen name="customers" />
+            <Stack.Screen name="purchases" />
+            <Stack.Screen name="sales" />
+            <Stack.Screen name="credit" />
+            <Stack.Screen name="stock-adjustments" />
+            <Stack.Screen name="product/[id]" />
           </Stack>
         </BusinessProvider>
       </AuthProvider>

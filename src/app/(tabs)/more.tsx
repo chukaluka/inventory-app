@@ -1,19 +1,25 @@
-import { useState } from "react";
 import { ScrollView, StyleSheet, Text, Pressable, View } from "react-native";
 import { router } from "expo-router";
 import {
   Users,
-  BarChart3,
-  Truck,
   Settings,
   ChevronRight,
   Store,
   ShieldCheck,
+  UserRound,
+  BarChart3,
+  Truck,
+  RefreshCw,
 } from "lucide-react-native";
 import Screen from "@/components/screen";
 import { useBusiness } from "@/lib/business-context";
 
 const menuItems = [
+  { title: "Reports", description: "Review sales, stock and credit performance", icon: BarChart3, route: "/reports" },
+  { title: "Suppliers", description: "Manage your suppliers", icon: Truck, route: "/suppliers" },
+  { title: "Customers", description: "Manage customer details", icon: Users, route: "/customers" },
+  { title: "Purchases", description: "Receive stock and view purchase history", icon: Store, route: "/purchases" },
+  { title: "Stock adjustments", description: "Correct stock and review movement history", icon: RefreshCw, route: "/stock-adjustments" },
   {
     title: "Staff management",
     description: "Manage your team and invitations",
@@ -27,22 +33,22 @@ const menuItems = [
     route: "/accept-invitation",
   },
   {
-    title: "Reports",
-    description: "View business performance",
-    icon: BarChart3,
-    route: null,
+    title: "Categories",
+    description: "Organise your products into groups",
+    icon: Store,
+    route: "/categories",
   },
   {
-    title: "Suppliers",
-    description: "Manage your suppliers",
-    icon: Truck,
-    route: null,
-  },
-  {
-    title: "Settings",
-    description: "Business preferences and configuration",
+    title: "Business settings",
+    description: "Update your business information and currency",
     icon: Settings,
-    route: null,
+    route: "/business-settings",
+  },
+  {
+    title: "My account",
+    description: "Update your name and phone number",
+    icon: UserRound,
+    route: "/account",
   },
 ];
 
@@ -90,11 +96,7 @@ export default function MoreScreen() {
                   styles.menuItem,
                   index !== menuItems.length - 1 && styles.menuBorder,
                 ]}
-                onPress={() => {
-                  if (item.route) {
-                    router.push(item.route as any);
-                  }
-                }}
+                onPress={() => router.push(item.route as any)}
               >
                 <View style={styles.menuIcon}>
                   <Icon size={20} color="#475569" />

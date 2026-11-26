@@ -15,22 +15,41 @@ export default function AppTabs() {
       <NativeTabs.Trigger name="index">
         <NativeTabs.Trigger.Label>Home</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon
-          src={require("@/assets/images/tabIcons/home.png")}
-          renderingMode="template"
+          sf={{ default: "house", selected: "house.fill" }}
+          md="home"
         />
       </NativeTabs.Trigger>
 
       <NativeTabs.Trigger name="explore">
         <NativeTabs.Trigger.Label>Inventory</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon
-          src={require("@/assets/images/tabIcons/explore.png")}
-          renderingMode="template"
+          sf={{ default: "square.grid.2x2", selected: "square.grid.2x2.fill" }}
+          md="inventory_2"
+        />
+      </NativeTabs.Trigger>
+
+      <NativeTabs.Trigger name="sales">
+        <NativeTabs.Trigger.Label>Sales</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon
+          sf={{ default: "cart", selected: "cart.fill" }}
+          md="point_of_sale"
+        />
+      </NativeTabs.Trigger>
+
+      <NativeTabs.Trigger name="credit">
+        <NativeTabs.Trigger.Label>Credit</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon
+          sf={{ default: "wallet.pass", selected: "wallet.pass.fill" }}
+          md="account_balance_wallet"
         />
       </NativeTabs.Trigger>
 
       <NativeTabs.Trigger name="more">
         <NativeTabs.Trigger.Label>More</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon sf="ellipsis" />
+        <NativeTabs.Trigger.Icon
+          sf={{ default: "ellipsis.circle", selected: "ellipsis.circle.fill" }}
+          md="more_horiz"
+        />
       </NativeTabs.Trigger>
     </NativeTabs>
   );

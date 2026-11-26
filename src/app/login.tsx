@@ -45,7 +45,7 @@ export default function LoginScreen() {
         return;
       }
 
-      router.replace("/(tabs)");
+      router.replace("/");
     } catch {
       Alert.alert("Error", "Something went wrong. Please try again.");
     } finally {

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -28,6 +28,38 @@ export default function Dashboard() {
   const [switcherVisible, setSwitcherVisible] = useState(false);
   const [switchingId, setSwitchingId] = useState<string | null>(null);
   const [signingOut, setSigningOut] = useState(false);
+  const [summary, setSummary] = useState<any>({});
+  const [summaryLoading, setSummaryLoading] = useState(false);
+
+  useEffect(() => {
+    if (!activeBusiness?.id) return;
+    let mounted = true;
+    async function loadSummary() {
+      setSummaryLoading(true);
+      const now = new Date();
+      const start = new Date(now); start.setHours(0, 0, 0, 0);
+      const end = new Date(now); end.setHours(23, 59, 59, 999);
+      const [sales, inventory, credit] = await Promise.all([
+        supabase.rpc('get_sales_summary', { p_business_id: activeBusiness!.id, p_start_date: start.toISOString(), p_end_date: end.toISOString() }),
+        supabase.rpc('get_inventory_summary', { p_business_id: activeBusiness!.id }),
+        supabase.rpc('get_credit_summary', { p_business_id: activeBusiness!.id }),
+      ]);
+      if (!mounted) return;
+      if (!sales.error && !inventory.error && !credit.error) {
+        const one = (value: any) => Array.isArray(value) ? value[0] : value;
+        setSummary({ sales: one(sales.data) ?? {}, inventory: one(inventory.data) ?? {}, credit: one(credit.data) ?? {} });
+      }
+      setSummaryLoading(false);
+    }
+    loadSummary();
+    return () => { mounted = false; };
+  }, [activeBusiness?.id]);
+
+  const formatMoney = (value: number | string | undefined) => {
+    const amount = Number(value ?? 0);
+    try { return new Intl.NumberFormat('en-NG', { style: 'currency', currency: activeBusiness?.base_currency ?? 'NGN', maximumFractionDigits: 0 }).format(amount); }
+    catch { return `${activeBusiness?.base_currency ?? 'NGN'} ${amount.toLocaleString()}`; }
+  };
 
   async function handleSwitchBusiness(businessId: string) {
     if (businessId === activeBusiness?.id) {
@@ -144,14 +176,15 @@ export default function Dashboard() {
         </Pressable>
 
         <Text style={styles.sectionTitle}>Your workspace</Text>
-        <View style={styles.placeholderCard}>
-          <Building2 size={28} color="#94A3B8" />
-          <Text style={styles.placeholderTitle}>
-            Your business workspace is ready
-          </Text>
-          <Text style={styles.placeholderText}>
-            Your business information and team access will be managed here.
-          </Text>
+        <View style={styles.analyticsGrid}>
+          <View style={styles.analyticsCard}><Text style={styles.analyticsLabel}>Today's revenue</Text><Text style={styles.analyticsValue}>{summaryLoading ? '—' : formatMoney(summary.sales?.total_revenue)}</Text></View>
+          <View style={styles.analyticsCard}><Text style={styles.analyticsLabel}>Today's gross profit</Text><Text style={styles.analyticsValue}>{summaryLoading ? '—' : formatMoney(summary.sales?.gross_profit)}</Text></View>
+          <View style={styles.analyticsCard}><Text style={styles.analyticsLabel}>Stock quantity</Text><Text style={styles.analyticsValue}>{summaryLoading ? '—' : Number(summary.inventory?.total_stock_quantity ?? 0).toLocaleString()}</Text></View>
+          <View style={styles.analyticsCard}><Text style={styles.analyticsLabel}>Outstanding credit</Text><Text style={styles.analyticsValue}>{summaryLoading ? '—' : formatMoney(summary.credit?.outstanding_balance)}</Text></View>
+        </View>
+        <View style={styles.quickActions}>
+          <Pressable style={styles.quickButton} onPress={() => router.push('/reports')}><Text style={styles.quickButtonText}>View reports</Text></Pressable>
+          <Pressable style={styles.quickButtonSecondary} onPress={() => router.push('/purchases')}><Text style={styles.quickButtonSecondaryText}>Record purchase</Text></Pressable>
         </View>
       </ScrollView>
 
@@ -322,6 +355,15 @@ const styles = StyleSheet.create({
     marginTop: 30,
     marginBottom: 12,
   },
+  analyticsGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
+  analyticsCard: { width: '48%', flexGrow: 1, backgroundColor: '#FFFFFF', borderRadius: 15, padding: 15, borderWidth: 1, borderColor: '#E2E8F0', minHeight: 94, justifyContent: 'space-between' },
+  analyticsLabel: { color: '#64748B', fontSize: 11, fontWeight: '600' },
+  analyticsValue: { color: '#172033', fontSize: 17, fontWeight: '800', marginTop: 12 },
+  quickActions: { flexDirection: 'row', gap: 9, marginTop: 14 },
+  quickButton: { flex: 1, height: 46, borderRadius: 11, backgroundColor: '#2563EB', alignItems: 'center', justifyContent: 'center' },
+  quickButtonText: { color: '#FFFFFF', fontWeight: '800', fontSize: 12 },
+  quickButtonSecondary: { flex: 1, height: 46, borderRadius: 11, backgroundColor: '#EFF6FF', alignItems: 'center', justifyContent: 'center' },
+  quickButtonSecondaryText: { color: '#1D4ED8', fontWeight: '800', fontSize: 12 },
   placeholderCard: {
     backgroundColor: "#FFFFFF",
     borderRadius: 16,
